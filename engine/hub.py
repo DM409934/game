@@ -7,7 +7,6 @@ class Hub:
         self.title_font = pygame.font.SysFont("arial", 48)
         self.workers = 0
         self.hire_button = pygame.Rect(490, 400, 300, 60)
-
     def draw(self):
         self.screen.fill((55, 75, 55))
         title = self.title_font.render(
