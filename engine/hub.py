@@ -1,4 +1,5 @@
 import pygame
+from engine.map import GameMap
 
 class Hub:
     def __init__(self, screen):
@@ -7,8 +8,10 @@ class Hub:
         self.title_font = pygame.font.SysFont("arial", 48)
         self.workers = 0
         self.hire_button = pygame.Rect(490, 400, 300, 60)
+        self.game_map = GameMap()
+
     def draw(self):
-        self.screen.fill((55, 75, 55))
+        self.game_map.draw(self.screen)
         title = self.title_font.render(
             "Your Fortress", True, (255, 255, 255)
         )
