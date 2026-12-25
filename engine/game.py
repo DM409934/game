@@ -1,4 +1,5 @@
 import pygame
+from engine.menu import Menu
 
 class Game:
     def __init__(self):
@@ -7,15 +8,21 @@ class Game:
         pygame.display.set_caption("Forest Rivals")
         self.clock = pygame.time.Clock()
         self.running = True
+        self.menu = Menu(self.screen)
     def run(self):
         try:
             while self.running:
                 for event in pygame.event.get():
                     if event.type == pygame.QUIT:
                         self.running = False
-                        
-                self.screen.fill ((35,48,38))          
-                pygame.display.flip()          
+                    if event.type == pygame.MOUSEBUTTONDOWN:
+                        if event.button == 1:
+                            action = self.menu.handle_click(event.pos)
+
+                            if action == "Exit":
+                                self.running = False
+                self.menu.draw()
+                pygame.display.flip()
                 self.clock.tick(60)
         finally:
             pygame.quit()
