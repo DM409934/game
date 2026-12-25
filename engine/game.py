@@ -1,5 +1,6 @@
 import pygame
 from engine.menu import Menu
+from engine.hub import Hub
 
 class Game:
     def __init__(self):
@@ -9,6 +10,8 @@ class Game:
         self.clock = pygame.time.Clock()
         self.running = True
         self.menu = Menu(self.screen)
+        self.hub = Hub(self.screen)
+        self.current_scene = "menu"
     def run(self):
         try:
             while self.running:
@@ -17,11 +20,18 @@ class Game:
                         self.running = False
                     if event.type == pygame.MOUSEBUTTONDOWN:
                         if event.button == 1:
-                            action = self.menu.handle_click(event.pos)
-
-                            if action == "Exit":
-                                self.running = False
-                self.menu.draw()
+                            if self.current_scene == "menu":
+                                action = self.menu.handle_click(event.pos)
+                                if action == "Play":
+                                    self.current_scene = "hub"
+                                elif action == "Exit":
+                                    self.running = False
+                            elif self.current_scene == "hub":
+                                self.hub.handle_click(event.pos)
+                if self.current_scene == "menu":
+                    self.menu.draw()
+                elif self.current_scene == "hub":
+                    self.hub.draw()
                 pygame.display.flip()
                 self.clock.tick(60)
         finally:
