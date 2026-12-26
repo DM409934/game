@@ -27,7 +27,7 @@ class Game:
                                 elif action == "Exit":
                                     self.running = False
                             elif self.current_scene == "hub":
-                                self.hub.handle_click(event.pos)
+                                self.hub.handle_click(event.pos, event.button)
                 if self.current_scene == "menu":
                     self.menu.draw()
                 elif self.current_scene == "hub":
