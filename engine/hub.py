@@ -1,6 +1,7 @@
 import pygame
 from engine.map import GameMap
 from engine.building import Building
+from engine.unit import Unit
 
 class Hub:
     def __init__(self, screen):
@@ -9,8 +10,10 @@ class Hub:
         self.font = pygame.font.Font(None, 32)
         self.title_font = pygame.font.Font(None, 48)
         self.workers = 0
+        self.units = []
+        self.selected_unit = None
         self.buildings = [
-            Building("fortress", 640, 320)
+            Building("Castle", 640, 320)
         ]
         self.selected_building = None
         self.moving_building = None
@@ -27,6 +30,12 @@ class Hub:
         if button != 1:
             return
         if self.hire_button.collidepoint(pos):
+            fortress = self.buildings[0]
+            unit = Unit(
+                fortress.rect.right + 30,
+                fortress.rect.centery
+            )
+            self.units.append(unit)
             self.workers += 1
             return
         if self.barracks_button.collidepoint(pos):
@@ -54,12 +63,20 @@ class Hub:
                     self.move_mode = False
             return
         if self.selected_building:
-            building = Building(
-                self.selected_building, *pos
-            )
+            building = Building(self.selected_building, *pos)
             if self.can_place(building.rect):
                 self.buildings.append(building)
                 self.selected_building = None
+            return
+        for unit in reversed(self.units):
+            if unit.rect.collidepoint(pos):
+                for other in self.units:
+                    other.selected = False
+                unit.selected = True
+                self.selected_unit = unit
+                return
+        if self.selected_unit is not None:
+            self.selected_unit.move(pos)
     def can_place(self, rect, ignored=None):
         if not self.screen.get_rect().contains(rect):
             return False
@@ -88,6 +105,8 @@ class Hub:
             )
             preview.image.set_alpha(150)
             preview.draw(self.screen)
+        for unit in self.units:
+            unit.draw(self.screen)
         if self.moving_building:
             image = self.moving_building.image.copy()
             image.set_alpha(150)
@@ -119,3 +138,6 @@ class Hub:
             self.screen.blit(
                 label, label.get_rect(center=rect.center)
             )
+    def update(self, dt):
+        for unit in self.units:
+            unit.update(dt)
