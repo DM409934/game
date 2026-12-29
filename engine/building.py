@@ -4,7 +4,7 @@ from engine.assets import load_sprite
 class Building:
     def __init__(self, kind, x, y):
         self.kind = kind
-        if kind == "fortress":
+        if kind == "Castle":
             size = 210
         else:
             size = 128
