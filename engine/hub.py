@@ -2,6 +2,7 @@ import pygame
 from engine.map import GameMap
 from engine.building import Building
 from engine.unit import Unit
+from engine.resources import Resources
 
 class Hub:
     def __init__(self, screen):
@@ -12,6 +13,7 @@ class Hub:
         self.workers = 0
         self.units = []
         self.selected_unit = None
+        self.resources = Resources()
         self.buildings = [
             Building("Castle", 640, 320)
         ]
@@ -122,6 +124,17 @@ class Hub:
             f"Workers: {self.workers}",
             True, (255, 255, 255)
         )
+        wood = self.font.render(
+            f"Wood: {self.resources.wood}",
+            True, (255, 255, 255)
+        )
+        self.screen.blit(wood, (1000, 20))
+
+        stone = self.font.render(
+            f"Stone: {self.resources.stone}",
+            True, (255, 255, 255)
+        )
+        self.screen.blit(stone, (1000, 60))
         self.screen.blit(workers, (20, 70))
         buttons = [
             (self.hire_button, "Hire Worker"),
@@ -137,7 +150,7 @@ class Hub:
             )
             self.screen.blit(
                 label, label.get_rect(center=rect.center)
-            )
+            )            
     def update(self, dt):
         for unit in self.units:
             unit.update(dt)
