@@ -5,7 +5,7 @@ class Building:
     def __init__(self, kind, x, y):
         self.kind = kind
         if kind == "fortress":
-            size = 192
+            size = 210
         else:
             size = 128
         self.image = load_sprite(
