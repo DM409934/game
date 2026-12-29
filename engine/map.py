@@ -5,7 +5,7 @@ class GameMap:
     def __init__(self):
         self.tile_size = 32
         self.width = 40
-        self.height = 22
+        self.height = 23
 
         self.grass = load_sprite(
             "Sprites/Background/Grass.png",
