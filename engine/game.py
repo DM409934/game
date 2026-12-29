@@ -19,15 +19,15 @@ class Game:
                     if event.type == pygame.QUIT:
                         self.running = False
                     if event.type == pygame.MOUSEBUTTONDOWN:
-                        if event.button == 1:
-                            if self.current_scene == "menu":
+                        if self.current_scene == "menu":
+                            if event.button == 1:
                                 action = self.menu.handle_click(event.pos)
                                 if action == "Play":
                                     self.current_scene = "hub"
                                 elif action == "Exit":
                                     self.running = False
-                            elif self.current_scene == "hub":
-                                self.hub.handle_click(event.pos, event.button)
+                        elif self.current_scene == "hub":
+                            self.hub.handle_click(event.pos, event.button)
                 if self.current_scene == "menu":
                     self.menu.draw()
                 elif self.current_scene == "hub":
