@@ -13,15 +13,16 @@ class Hub:
             Building("fortress", 640, 320)
         ]
         self.selected_building = None
-        self.hire_button = pygame.Rect(
-            20, 640, 200, 50
-        )
-        self.barracks_button = pygame.Rect(
-            240, 640, 200, 50
-        )
+        self.moving_building = None
+        self.move_mode = False
+        self.hire_button = pygame.Rect(20, 640, 200, 50)
+        self.barracks_button = pygame.Rect(240, 640, 200, 50)
+        self.move_button = pygame.Rect(460, 640, 220, 50)
     def handle_click(self, pos, button=1):
         if button == 3:
             self.selected_building = None
+            self.moving_building = None
+            self.move_mode = False
             return
         if button != 1:
             return
@@ -30,31 +31,70 @@ class Hub:
             return
         if self.barracks_button.collidepoint(pos):
             self.selected_building = "barracks"
+            self.moving_building = None
+            self.move_mode = False
+            return
+        if self.move_button.collidepoint(pos):
+            self.selected_building = None
+            self.moving_building = None
+            self.move_mode = True
+            return
+        if self.move_mode:
+            if self.moving_building is None:
+                for building in reversed(self.buildings):
+                    if building.rect.collidepoint(pos):
+                        self.moving_building = building
+                        break
+            else:
+                rect = self.moving_building.rect.copy()
+                rect.center = pos
+                if self.can_place(rect, self.moving_building):
+                    self.moving_building.rect.center = pos
+                    self.moving_building = None
+                    self.move_mode = False
             return
         if self.selected_building:
             building = Building(
-                self.selected_building,
-                pos[0],
-                pos[1]
+                self.selected_building, *pos
             )
-            if self.can_place(building):
+            if self.can_place(building.rect):
                 self.buildings.append(building)
                 self.selected_building = None
-    def can_place(self, building):
-        if not self.screen.get_rect().contains(
-            building.rect
+    def can_place(self, rect, ignored=None):
+        if not self.screen.get_rect().contains(rect):
+            return False
+        for button in (
+            self.hire_button,
+            self.barracks_button,
+            self.move_button
         ):
-            return False
-        if building.rect.bottom > 620:
-            return False
-        for other in self.buildings:
-            if building.rect.colliderect(other.rect):
+            if rect.colliderect(button):
+                return False
+        for building in self.buildings:
+            if building is ignored:
+                continue
+            if rect.colliderect(building.rect):
                 return False
         return True
     def draw(self):
         self.game_map.draw(self.screen)
         for building in self.buildings:
-            building.draw(self.screen)
+            if building is not self.moving_building:
+                building.draw(self.screen)
+        if self.selected_building:
+            preview = Building(
+                self.selected_building,
+                *pygame.mouse.get_pos()
+            )
+            preview.image.set_alpha(150)
+            preview.draw(self.screen)
+        if self.moving_building:
+            image = self.moving_building.image.copy()
+            image.set_alpha(150)
+            rect = image.get_rect(
+                center=pygame.mouse.get_pos()
+            )
+            self.screen.blit(image, rect)
         title = self.title_font.render(
             "Your Fortress", True, (255, 255, 255)
         )
@@ -64,31 +104,18 @@ class Hub:
             True, (255, 255, 255)
         )
         self.screen.blit(workers, (20, 70))
-        pygame.draw.rect(
-            self.screen, (50, 80, 140),
-            self.hire_button
-        )
-        pygame.draw.rect(
-            self.screen, (50, 80, 140),
-            self.barracks_button
-        )
-        hire = self.font.render(
-            "Hire Worker", True, (255, 255, 255)
-        )
-        barracks = self.font.render(
-            "Build Barracks", True, (255, 255, 255)
-        )
-        self.screen.blit(
-            hire, hire.get_rect(center=self.hire_button.center)
-        )
-        self.screen.blit(
-            barracks,
-            barracks.get_rect(center=self.barracks_button.center)
-        )
-        if self.selected_building:
-            preview = Building(
-                self.selected_building,
-                *pygame.mouse.get_pos()
+        buttons = [
+            (self.hire_button, "Hire Worker"),
+            (self.barracks_button, "Build Barracks"),
+            (self.move_button, "Move Building")
+        ]
+        for rect, text in buttons:
+            pygame.draw.rect(
+                self.screen, (50, 80, 140), rect
             )
-            preview.image.set_alpha(150)
-            preview.draw(self.screen)
+            label = self.font.render(
+                text, True, (255, 255, 255)
+            )
+            self.screen.blit(
+                label, label.get_rect(center=rect.center)
+            )
