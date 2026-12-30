@@ -23,6 +23,7 @@ class Hub:
         self.hire_button = pygame.Rect(20, 640, 200, 50)
         self.barracks_button = pygame.Rect(240, 640, 200, 50)
         self.move_button = pygame.Rect(460, 640, 220, 50)
+        self.forest_button = pygame.Rect(900, 640, 250, 50)
     def handle_click(self, pos, button=1):
         if button == 3:
             self.selected_building = None
@@ -129,7 +130,6 @@ class Hub:
             True, (255, 255, 255)
         )
         self.screen.blit(wood, (1000, 20))
-
         stone = self.font.render(
             f"Stone: {self.resources.stone}",
             True, (255, 255, 255)
@@ -139,7 +139,8 @@ class Hub:
         buttons = [
             (self.hire_button, "Hire Worker"),
             (self.barracks_button, "Build Barracks"),
-            (self.move_button, "Move Building")
+            (self.move_button, "Move Building"),
+            (self.forest_button, "Go to Forest")
         ]
         for rect, text in buttons:
             pygame.draw.rect(
@@ -150,7 +151,7 @@ class Hub:
             )
             self.screen.blit(
                 label, label.get_rect(center=rect.center)
-            )            
+            )
     def update(self, dt):
         for unit in self.units:
             unit.update(dt)
