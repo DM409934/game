@@ -9,8 +9,10 @@ class ForestScene:
         self.selected_unit = None
         self.jobs = {}
         self.positions = {}
+        self.cargo = {}
         self.font = pygame.font.Font(None, 32)
         self.wolves = []
+        self.depot = pygame.Vector2(80, 100)
         self.spawn_wolves()
     def spawn_wolves(self):
         points = [
@@ -58,6 +60,7 @@ class ForestScene:
         self.selected_unit = None
         self.jobs.clear()
         self.positions.clear()
+        self.cargo.clear()
         for i, unit in enumerate(self.hub.units):
             self.positions[unit] = unit.position.copy()
             unit.selected = False
@@ -69,6 +72,7 @@ class ForestScene:
             unit.rect.center = unit.position
     def leave(self):
         self.jobs.clear()
+        self.cargo.clear()
         self.selected_unit = None
         for unit, position in self.positions.items():
             unit.position = position.copy()
@@ -90,6 +94,8 @@ class ForestScene:
         unit = self.selected_unit
         if unit is None:
             return
+        if unit in self.cargo:
+            return
         self.jobs.pop(unit, None)
         for node in self.map.resource_nodes:
             if node["rect"].collidepoint(pos):
@@ -103,6 +109,14 @@ class ForestScene:
             wolf.update(dt, self.map.resource_nodes)
         for unit in self.hub.units:
             unit.update(dt)
+        for unit, resource in list(self.cargo.items()):
+            if unit.position.distance_to(self.depot) > 5:
+                continue
+            if resource == "wood":
+                self.hub.resources.add_wood(1)
+            else:
+                self.hub.resources.add_stone(1)
+            del self.cargo[unit]
         for unit, job in list(self.jobs.items()):
             node = job[0]
             if not any(
@@ -123,23 +137,44 @@ class ForestScene:
             job[1] += dt
             if job[1] < 1.5:
                 continue
-            if node["kind"] == "wood":
-                self.hub.resources.add_wood(1)
-            else:
-                self.hub.resources.add_stone(1)
+            self.cargo[unit] = node["kind"]
             self.map.resource_nodes.remove(node)
             self.map.decorations = [
                 (image, rect)
                 for image, rect in self.map.decorations
                 if rect is not node["rect"]
             ]
+            unit.move(self.depot)
             del self.jobs[unit]
     def draw(self, screen):
         self.map.draw(screen)
+        pygame.draw.circle(
+            screen,
+            (220, 180, 60),
+            self.depot,
+            22,
+            3
+        )
         for wolf in self.wolves:
             wolf.draw(screen)
         for unit in self.hub.units:
             unit.draw(screen)
+            if unit in self.cargo:
+                resource = self.cargo[unit]
+                if resource == "wood":
+                    color = (139, 90, 43)
+                else:
+                    color = (160, 160, 160)
+                pygame.draw.rect(
+                    screen,
+                    color,
+                    (
+                        unit.rect.centerx - 6,
+                        unit.rect.top - 10,
+                        12,
+                        8
+                    )
+                )
         lines = [
             "Forest | ESC - Fortress",
             f"Wood: {self.hub.resources.wood}",
